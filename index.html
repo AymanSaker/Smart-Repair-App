@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مركز الصيانة الذكي</title>
+
+  <!-- PWA Manifest & Mobile Web App Meta -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0284c7" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --primary-soft: rgba(2, 132, 199, 0.12);
+      --success: #16a34a;
+      --success-soft: rgba(22, 163, 74, 0.14);
+      --warning: #d97706;
+      --warning-soft: rgba(217, 119, 6, 0.14);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.14);
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+
+    body.dark {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #263349;
+      --primary: #38bdf8;
+      --primary-hover: #0284c7;
+      --primary-soft: rgba(56, 189, 248, 0.14);
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.16);
+      --warning: #fbbf24;
+      --warning-soft: rgba(251, 191, 36, 0.16);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.16);
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Kufi Arabic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 105px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--primary);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .stats-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .text-success { color: var(--success); }
+    .text-warning { color: var(--warning); }
+    .text-danger { color: var(--danger); }
+    .text-primary { color: var(--primary); }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+
+    .filter-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .search-input, .form-control {
+      width: 100%;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .search-input:focus, .form-control:focus {
+      border-color: var(--primary);
+    }
+
+    .search-wrap {
+      margin-bottom: 14px;
+    }
+
+    /* Compact Device Cards */
+    .cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .device-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .device-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .device-main-info {
+      min-width: 0;
+    }
+
+    .device-model {
+      font-size: 0.98rem;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    .device-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .device-fault {
+      font-size: 0.85rem;
+      margin-top: 4px;
+      color: var(--text);
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge-repairing {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .badge-ready {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .badge-delivered {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .device-money-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82rem;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .quick-status-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .status-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .status-btn.active-repairing {
+      background: var(--warning-soft);
+      border-color: var(--warning);
+      color: var(--warning);
+    }
+
+    .status-btn.active-ready {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .status-btn.active-delivered {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .card-footer-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .link-btn {
+      background: transparent;
+      border: none;
+      color: var(--primary);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .link-btn.danger {
+      color: var(--danger);
+    }
+
+    /* Section Panels */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-title {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 600px) {
+      .form-grid.two-col {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid var(--danger);
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.86rem;
+    }
+
+    .list-item:last-child {
+      border-bottom: none;
+    }
+
+    /* Floating Action Button (FAB) */
+    .fab {
+      position: fixed;
+      bottom: 76px;
+      inset-inline-end: 18px;
+      z-index: 35;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 18px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      box-shadow: 0 10px 25px rgba(2, 132, 199, 0.38);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .fab:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px 8px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 4px 2px;
+      border-radius: 10px;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.65);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .close-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      width: 30px;
+      height: 30px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    .toast {
+      position: fixed;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text);
+      color: var(--bg);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      z-index: 60;
+      display: none;
+      box-shadow: var(--shadow);
+    }
+
+    .toast.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-title" id="appTitle">مركز الصيانة الذكي</div>
+    <div class="top-actions">
+      <button type="button" class="icon-btn" id="langToggleBtn" title="Switch Language">EN</button>
+      <button type="button" class="icon-btn" id="themeToggleBtn" title="Toggle Theme">🌙</button>
+    </div>
+  </header>
+
+  <div class="toast" id="toastBox"></div>
+
+  <main class="container">
+    <!-- TAB 1: DEVICES -->
+    <section id="tab-devices">
+      <div class="stats-grid" id="statsGrid"></div>
+
+      <div class="search-wrap">
+        <input type="text" class="search-input" id="searchInput" />
+      </div>
+
+      <div class="filter-bar" id="statusFilterBar"></div>
+
+      <div class="cards-list" id="devicesList"></div>
+    </section>
+
+    <!-- TAB 2: INVENTORY -->
+    <section id="tab-inventory" style="display: none;">
+      <div class="panel">
+        <div class="panel-title" id="addPartTitle"></div>
+        <form id="partForm" class="form-grid two-col">
+          <div>
+            <label class="form-label" id="lblPartName"></label>
+            <input type="text" class="form-control" id="partName" required />
+          </div>
+          <div>
+            <label class="form-label" id="lblPartQty"></label>
+            <input type="number" min="1" class="form-control" id="partQty" value="1" required />
+          </div>
+          <div>
+            <label class="form-label" id="lblPartCost"></label>
+            <input type="number" step="0.01" min="0" class="form-control" id="partCost" required />
+          </div>
+          <div>
+            <label class="form-label" id="lblPartSupplier"></label>
+            <input type="text" class="form-control" id="partSupplier" />
+          </div>
+          <div style="grid-column: 1 / -1;">
+            <button type="submit" class="btn btn-primary" style="width: 100%;" id="btnSavePart"></button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title" id="partsListTitle"></div>
+        <div id="partsList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SUPPLIERS & LEDGER -->
+    <section id="tab-suppliers" style="display: none;">
+      <div class="panel">
+        <div class="panel-title" id="addSupplierTitle"></div>
+        <form id="supplierForm" class="form-grid two-col">
+          <div>
+            <label class="form-label" id="lblSupplierName"></label>
+            <input type="text" class="form-control" id="supplierName" required />
+          </div>
+          <div>
+            <label class="form-label" id="lblSupplierDebt"></label>
+            <input type="number" step="0.01" min="0" class="form-control" id="supplierBalance" value="0" required />
+          </div>
+          <div style="grid-column: 1 / -1;">
+            <button type="submit" class="btn btn-primary" style="width: 100%;" id="btnSaveSupplier"></button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title" id="suppliersListTitle"></div>
+        <div id="suppliersList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: REPORTS & BACKUP -->
+    <section id="tab-reports" style="display: none;">
+      <div class="panel">
+        <div class="panel-title" id="reportsSummaryTitle"></div>
+        <div id="reportDetails"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title" id="backupTitle"></div>
+        <p style="font-size: 0.84rem; color: var(--muted); margin-bottom: 12px;" id="backupDesc"></p>
+        <div class="form-grid two-col">
+          <button type="button" class="btn btn-primary" id="btnExportJson"></button>
+          <button type="button" class="btn btn-secondary" id="btnImportJsonTrigger"></button>
+          <input type="file" id="importJsonInput" accept=".json,application/json" style="display: none;" />
+        </div>
+        <div style="margin-top: 12px; display: flex; justify-content: flex-end;">
+          <button type="button" class="btn btn-danger" id="btnResetDemo"></button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Action Button (FAB) -->
+  <button type="button" class="fab" id="fabAddDevice">
+    <span>+</span>
+    <span id="fabLabel">استلام جهاز</span>
+  </button>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" data-tab="devices">
+      <span>📱</span>
+      <span id="navDevices">الأجهزة</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="inventory">
+      <span>🧩</span>
+      <span id="navInventory">القطع</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="suppliers">
+      <span>📒</span>
+      <span id="navSuppliers">التجار</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="reports">
+      <span>📊</span>
+      <span id="navReports">التقارير</span>
+    </button>
+  </nav>
+
+  <!-- Intake Modal -->
+  <div class="modal-backdrop" id="intakeModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title" id="intakeModalTitle"></div>
+        <button type="button" class="close-btn" id="closeIntakeModal">✕</button>
+      </div>
+      <form id="intakeForm" class="form-grid">
+        <div>
+          <label class="form-label" id="lblDeviceName"></label>
+          <input type="text" class="form-control" id="deviceName" required />
+        </div>
+        <div class="form-grid two-col">
+          <div>
+            <label class="form-label" id="lblClientName"></label>
+            <input type="text" class="form-control" id="clientName" required />
+          </div>
+          <div>
+            <label class="form-label" id="lblClientPhone"></label>
+            <input type="text" class="form-control" id="clientPhone" />
+          </div>
+        </div>
+        <div>
+          <label class="form-label" id="lblFault"></label>
+          <input type="text" class="form-control" id="deviceFault" required />
+        </div>
+        <div class="form-grid two-col">
+          <div>
+            <label class="form-label" id="lblPrice"></label>
+            <input type="number" step="0.01" min="0" class="form-control" id="devicePrice" required />
+          </div>
+          <div>
+            <label class="form-label" id="lblPartCostDevice"></label>
+            <input type="number" step="0.01" min="0" class="form-control" id="devicePartCost" value="0" required />
+          </div>
+        </div>
+        <div class="form-grid two-col">
+          <div>
+            <label class="form-label" id="lblWarranty"></label>
+            <input type="number" min="0" class="form-control" id="deviceWarranty" value="30" />
+          </div>
+          <div>
+            <label class="form-label" id="lblInitialStatus"></label>
+            <select class="form-control" id="deviceStatus">
+              <option value="repairing"></option>
+              <option value="ready"></option>
+              <option value="delivered"></option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="form-label" id="lblNotes"></label>
+          <input type="text" class="form-control" id="deviceNotes" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 6px;" id="btnSubmitIntake"></button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Restore Confirmation Modal -->
+  <div class="modal-backdrop" id="restoreModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title" id="restoreModalTitle"></div>
+        <button type="button" class="close-btn" id="closeRestoreModal">✕</button>
+      </div>
+      <p id="restorePreviewText" style="font-size: 0.9rem; line-height: 1.6; margin-bottom: 16px;"></p>
+      <div style="display: flex; gap: 10px; justify-content: flex-end;">
+        <button type="button" class="btn btn-secondary" id="cancelRestoreBtn"></button>
+        <button type="button" class="btn btn-primary" id="confirmRestoreBtn"></button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'smart_repair_center_v1';
+
+    const defaultData = {
+      lang: 'ar',
+      theme: 'dark',
+      devices: [
+        {
+          id: 'dev-1',
+          device: 'iPhone 14 Pro',
+          client: 'سامر الأحمد',
+          phone: '0991234567',
+          fault: 'تبديل شاشة + بطارية',
+          price: 180,
+          partCost: 95,
+          warrantyDays: 30,
+          status: 'repairing',
+          notes: 'فحص Face ID قبل التسليم',
+          createdAt: new Date().toISOString()
+        },
+        {
+          id: 'dev-2',
+          device: 'Samsung S23 Ultra',
+          client: 'رنا الحسن',
+          phone: '0987654321',
+          fault: 'عطل شحن سريع / فحص مدخل',
+          price: 75,
+          partCost: 20,
+          warrantyDays: 14,
+          status: 'ready',
+          notes: '',
+          createdAt: new Date().toISOString()
+        },
+        {
+          id: 'dev-3',
+          device: 'Redmi Note 13',
+          client: 'طارق محمود',
+          phone: '0944556677',
+          fault: 'سوفتوير وتخطي حساب',
+          price: 35,
+          partCost: 0,
+          warrantyDays: 7,
+          status: 'delivered',
+          notes: 'تم التسليم والاختبار',
+          createdAt: new Date().toISOString()
+        }
+      ],
+      parts: [
+        { id: 'p-1', name: 'شاشة iPhone 14 Pro OLED', qty: 3, cost: 85, supplier: 'مؤسسة النور' },
+        { id: 'p-2', name: 'بطارية أصلية S23', qty: 5, cost: 22, supplier: 'البراق للقطع' }
+      ],
+      suppliers: [
+        { id: 'sup-1', name: 'مؤسسة النور', balance: 240 },
+        { id: 'sup-2', name: 'البراق للقطع', balance: 110 }
+      ]
+    };
+
+    const i18n = {
+      ar: {
+        appTitle: 'مركز الصيانة الذكي',
+        fabLabel: 'استلام جهاز',
+        navDevices: 'الأجهزة',
+        navInventory: 'القطع',
+        navSuppliers: 'التجار',
+        navReports: 'التقارير',
+        searchPlaceholder: 'ابحث باسم الجهاز، العميل، أو العطل...',
+        all: 'الكل',
+        repairing: 'تحت الصيانة',
+        ready: 'منتهي',
+        delivered: 'تم التسليم',
+        statDevices: 'الأجهزة',
+        statRevenue: 'الإيرادات',
+        statProfit: 'صافي الربح',
+        statDebt: 'ديون التجار',
+        client: 'العميل',
+        price: 'السعر',
+        cost: 'القطعة',
+        profit: 'الربح',
+        warranty: 'كفالة',
+        days: 'يوم',
+        delete: 'حذف',
+        noDevices: 'لا توجد أجهزة مطابقة للبحث أو الفلتر الحالي.',
+        intakeModalTitle: 'استلام جهاز جديد',
+        lblDeviceName: 'نوع / موديل الجهاز',
+        lblClientName: 'اسم العميل',
+        lblClientPhone: 'رقم الهاتف',
+        lblFault: 'العطل المطلوب إصلاحه',
+        lblPrice: 'أجرة الصيانة / السعر',
+        lblPartCostDevice: 'تكلفة القطعة',
+        lblWarranty: 'مدة الكفالة (أيام)',
+        lblInitialStatus: 'الحالة الابتدائية',
+        lblNotes: 'ملاحظات إضافية',
+        btnSubmitIntake: 'حفظ الجهاز',
+        addPartTitle: 'إضافة قطعة إلى المخزون',
+        lblPartName: 'اسم القطعة',
+        lblPartQty: 'الكمية',
+        lblPartCost: 'سعر التكلفة للقطعة',
+        lblPartSupplier: 'المورد / التاجر',
+        btnSavePart: 'إضافة للقطع',
+        partsListTitle: 'سجل القطع والمخزون',
+        noParts: 'لا توجد قطع مسجلة حالياً.',
+        qtyLabel: 'الكمية',
+        addSupplierTitle: 'إضافة تاجر / مورد',
+        lblSupplierName: 'اسم التاجر',
+        lblSupplierDebt: 'الرصيد المستحق عليه ($)',
+        btnSaveSupplier: 'حفظ التاجر',
+        suppliersListTitle: 'كشف حساب التجار',
+        noSuppliers: 'لا يوجد تجار مسجلون حالياً.',
+        payBtn: 'تسجيل دفعة (-20)',
+        reportsSummaryTitle: 'ملخص الأداء المالي',
+        backupTitle: 'النسخ الاحتياطي واستعادة البيانات (JSON)',
+        backupDesc: 'احفظ نسخة كاملة من الأجهزة والقطع والتجار في ملف JSON، أو استعد نسخة محفوظة مسبقاً بأمان.',
+        btnExportJson: 'تصدير نسخة احتياطية (JSON)',
+        btnImportJsonTrigger: 'استيراد نسخة احتياطية',
+        btnResetDemo: 'إعادة ضبط البيانات التجريبية',
+        restoreModalTitle: 'تأكيد استعادة النسخة الاحتياطية',
+        cancelRestoreBtn: 'إلغاء',
+        confirmRestoreBtn: 'استبدال البيانات الآن',
+        restorePreview: (dCount, pCount, sCount) =>
+          `سيتم استبدال البيانات الحالية بالنسخة المحددة والتي تحتوي على: ${dCount} أجهزة، ${pCount} قطع، و ${sCount} تجار. هل تريد المتابعة؟`,
+        toastSaved: 'تم الحفظ بنجاح',
+        toastStatusUpdated: 'تم تحديث حالة الجهاز',
+        toastExported: 'تم تصدير النسخة الاحتياطية بنجاح',
+        toastRestored: 'تمت استعادة البيانات بنجاح',
+        toastInvalidJson: 'ملف النسخة الاحتياطية غير صالح',
+        toastReset: 'تمت إعادة ضبط البيانات التجريبية'
+      },
+      en: {
+        appTitle: 'Smart Maintenance Center',
+        fabLabel: 'Intake Device',
+        navDevices: 'Devices',
+        navInventory: 'Parts',
+        navSuppliers: 'Suppliers',
+        navReports: 'Reports',
+        searchPlaceholder: 'Search by device, client, or fault...',
+        all: 'All',
+        repairing: 'Repairing',
+        ready: 'Ready',
+        delivered: 'Delivered',
+        statDevices: 'Devices',
+        statRevenue: 'Revenue',
+        statProfit: 'Net Profit',
+        statDebt: 'Suppliers Debt',
+        client: 'Client',
+        price: 'Price',
+        cost: 'Part',
+        profit: 'Profit',
+        warranty: 'Warranty',
+        days: 'days',
+        delete: 'Delete',
+        noDevices: 'No devices match the current filter or search.',
+        intakeModalTitle: 'New Device Intake',
+        lblDeviceName: 'Device Model',
+        lblClientName: 'Client Name',
+        lblClientPhone: 'Phone Number',
+        lblFault: 'Reported Fault',
+        lblPrice: 'Repair Price',
+        lblPartCostDevice: 'Part Cost',
+        lblWarranty: 'Warranty (Days)',
+        lblInitialStatus: 'Initial Status',
+        lblNotes: 'Notes',
+        btnSubmitIntake: 'Save Device',
+        addPartTitle: 'Add Part to Inventory',
+        lblPartName: 'Part Name',
+        lblPartQty: 'Quantity',
+        lblPartCost: 'Unit Cost',
+        lblPartSupplier: 'Supplier',
+        btnSavePart: 'Add Part',
+        partsListTitle: 'Parts & Inventory Log',
+        noParts: 'No parts recorded yet.',
+        qtyLabel: 'Qty',
+        addSupplierTitle: 'Add Supplier',
+        lblSupplierName: 'Supplier Name',
+        lblSupplierDebt: 'Balance Owed',
+        btnSaveSupplier: 'Save Supplier',
+        suppliersListTitle: 'Suppliers Ledger',
+        noSuppliers: 'No suppliers recorded yet.',
+        payBtn: 'Record Payment (-20)',
+        reportsSummaryTitle: 'Financial Performance Summary',
+        backupTitle: 'Backup & Restore Data (JSON)',
+        backupDesc: 'Export a complete JSON backup of devices, parts, and suppliers, or safely restore from a saved file.',
+        btnExportJson: 'Export Backup (JSON)',
+        btnImportJsonTrigger: 'Import Backup',
+        btnResetDemo: 'Reset Demo Data',
+        restoreModalTitle: 'Confirm Backup Restore',
+        cancelRestoreBtn: 'Cancel',
+        confirmRestoreBtn: 'Restore Data',
+        restorePreview: (dCount, pCount, sCount) =>
+          `Current data will be replaced by this backup containing: ${dCount} devices, ${pCount} parts, and ${sCount} suppliers. Continue?`,
+        toastSaved: 'Saved successfully',
+        toastStatusUpdated: 'Device status updated',
+        toastExported: 'Backup exported successfully',
+        toastRestored: 'Backup restored successfully',
+        toastInvalidJson: 'Invalid backup JSON file',
+        toastReset: 'Demo data restored'
+      }
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultData);
+        const parsed = JSON.parse(raw);
+        return {
+          lang: parsed.lang === 'en' ? 'en' : 'ar',
+          theme: parsed.theme === 'light' ? 'light' : 'dark',
+          devices: Array.isArray(parsed.devices) ? parsed.devices : structuredClone(defaultData.devices),
+          parts: Array.isArray(parsed.parts) ? parsed.parts : structuredClone(defaultData.parts),
+          suppliers: Array.isArray(parsed.suppliers) ? parsed.suppliers : structuredClone(defaultData.suppliers)
+        };
+      } catch {
+        return structuredClone(defaultData);
+      }
+    }
+
+    let state = loadState();
+    let activeTab = 'devices';
+    let statusFilter = 'all';
+    let searchQuery = '';
+    let pendingRestorePayload = null;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function t(key) {
+      return i18n[state.lang][key] ?? key;
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => box.classList.remove('show'), 2200);
+    }
+
+    function applyAppearance() {
+      const isAr = state.lang === 'ar';
+      document.documentElement.lang = isAr ? 'ar' : 'en';
+      document.documentElement.dir = isAr ? 'rtl' : 'ltr';
+      document.body.classList.toggle('dark', state.theme === 'dark');
+
+      document.getElementById('langToggleBtn').textContent = isAr ? 'EN' : 'عربي';
+      document.getElementById('themeToggleBtn').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+
+      document.getElementById('appTitle').textContent = t('appTitle');
+      document.title = t('appTitle');
+      document.getElementById('fabLabel').textContent = t('fabLabel');
+      document.getElementById('navDevices').textContent = t('navDevices');
+      document.getElementById('navInventory').textContent = t('navInventory');
+      document.getElementById('navSuppliers').textContent = t('navSuppliers');
+      document.getElementById('navReports').textContent = t('navReports');
+      document.getElementById('searchInput').placeholder = t('searchPlaceholder');
+
+      // Form & modal labels
+      document.getElementById('intakeModalTitle').textContent = t('intakeModalTitle');
+      document.getElementById('lblDeviceName').textContent = t('lblDeviceName');
+      document.getElementById('lblClientName').textContent = t('lblClientName');
+      document.getElementById('lblClientPhone').textContent = t('lblClientPhone');
+      document.getElementById('lblFault').textContent = t('lblFault');
+      
