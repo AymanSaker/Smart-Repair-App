@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>مركز الصيانة الذكي</title>
 
-  <!-- PWA Manifest & Mobile Web App Meta -->
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#0284c7" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -69,7 +68,6 @@
       transition: background 0.2s ease, color 0.2s ease;
     }
 
-    /* Top Header */
     .topbar {
       position: sticky;
       top: 0;
@@ -113,18 +111,12 @@
       gap: 4px;
     }
 
-    .icon-btn:hover {
-      border-color: var(--primary);
-    }
-
-    /* Main Container */
     .container {
       max-width: 920px;
       margin: 0 auto;
       padding: 16px;
     }
 
-    /* Stats Grid */
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -162,7 +154,6 @@
     .text-danger { color: var(--danger); }
     .text-primary { color: var(--primary); }
 
-    /* Filter Bar */
     .filter-bar {
       display: flex;
       gap: 8px;
@@ -214,7 +205,6 @@
       margin-bottom: 14px;
     }
 
-    /* Compact Device Cards */
     .cards-list {
       display: flex;
       flex-direction: column;
@@ -311,7 +301,6 @@
       font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
 
     .status-btn.active-repairing {
@@ -353,7 +342,6 @@
       color: var(--danger);
     }
 
-    /* Section Panels */
     .panel {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -407,10 +395,6 @@
       color: #ffffff;
     }
 
-    .btn-primary:hover {
-      background: var(--primary-hover);
-    }
-
     .btn-secondary {
       background: var(--surface-2);
       color: var(--text);
@@ -437,7 +421,6 @@
       border-bottom: none;
     }
 
-    /* Floating Action Button (FAB) */
     .fab {
       position: fixed;
       bottom: 76px;
@@ -457,12 +440,6 @@
       gap: 8px;
     }
 
-    .fab:hover {
-      background: var(--primary-hover);
-      transform: translateY(-1px);
-    }
-
-    /* Bottom Navigation */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -496,7 +473,6 @@
       background: var(--primary-soft);
     }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -589,20 +565,15 @@
   <div class="toast" id="toastBox"></div>
 
   <main class="container">
-    <!-- TAB 1: DEVICES -->
     <section id="tab-devices">
       <div class="stats-grid" id="statsGrid"></div>
-
       <div class="search-wrap">
         <input type="text" class="search-input" id="searchInput" />
       </div>
-
       <div class="filter-bar" id="statusFilterBar"></div>
-
       <div class="cards-list" id="devicesList"></div>
     </section>
 
-    <!-- TAB 2: INVENTORY -->
     <section id="tab-inventory" style="display: none;">
       <div class="panel">
         <div class="panel-title" id="addPartTitle"></div>
@@ -635,7 +606,6 @@
       </div>
     </section>
 
-    <!-- TAB 3: SUPPLIERS & LEDGER -->
     <section id="tab-suppliers" style="display: none;">
       <div class="panel">
         <div class="panel-title" id="addSupplierTitle"></div>
@@ -660,7 +630,6 @@
       </div>
     </section>
 
-    <!-- TAB 4: REPORTS & BACKUP -->
     <section id="tab-reports" style="display: none;">
       <div class="panel">
         <div class="panel-title" id="reportsSummaryTitle"></div>
@@ -682,13 +651,11 @@
     </section>
   </main>
 
-  <!-- Floating Action Button (FAB) -->
   <button type="button" class="fab" id="fabAddDevice">
     <span>+</span>
     <span id="fabLabel">استلام جهاز</span>
   </button>
 
-  <!-- Bottom Navigation -->
   <nav class="bottom-nav">
     <button type="button" class="nav-btn active" data-tab="devices">
       <span>📱</span>
@@ -708,7 +675,6 @@
     </button>
   </nav>
 
-  <!-- Intake Modal -->
   <div class="modal-backdrop" id="intakeModal">
     <div class="modal-box">
       <div class="modal-header">
@@ -767,7 +733,6 @@
     </div>
   </div>
 
-  <!-- Restore Confirmation Modal -->
   <div class="modal-backdrop" id="restoreModal">
     <div class="modal-box">
       <div class="modal-header">
@@ -785,9 +750,13 @@
   <script>
     const STORAGE_KEY = 'smart_repair_center_v1';
 
+    function cloneObj(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
     const defaultData = {
       lang: 'ar',
-      theme: 'dark',
+      theme: 'light',
       devices: [
         {
           id: 'dev-1',
@@ -983,17 +952,17 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(defaultData);
+        if (!raw) return cloneObj(defaultData);
         const parsed = JSON.parse(raw);
         return {
           lang: parsed.lang === 'en' ? 'en' : 'ar',
-          theme: parsed.theme === 'light' ? 'light' : 'dark',
-          devices: Array.isArray(parsed.devices) ? parsed.devices : structuredClone(defaultData.devices),
-          parts: Array.isArray(parsed.parts) ? parsed.parts : structuredClone(defaultData.parts),
-          suppliers: Array.isArray(parsed.suppliers) ? parsed.suppliers : structuredClone(defaultData.suppliers)
+          theme: parsed.theme === 'dark' ? 'dark' : 'light',
+          devices: Array.isArray(parsed.devices) ? parsed.devices : cloneObj(defaultData.devices),
+          parts: Array.isArray(parsed.parts) ? parsed.parts : cloneObj(defaultData.parts),
+          suppliers: Array.isArray(parsed.suppliers) ? parsed.suppliers : cloneObj(defaultData.suppliers)
         };
-      } catch {
-        return structuredClone(defaultData);
+      } catch (e) {
+        return cloneObj(defaultData);
       }
     }
 
@@ -1004,7 +973,9 @@
     let pendingRestorePayload = null;
 
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
     }
 
     function t(key) {
@@ -1037,10 +1008,481 @@
       document.getElementById('navReports').textContent = t('navReports');
       document.getElementById('searchInput').placeholder = t('searchPlaceholder');
 
-      // Form & modal labels
       document.getElementById('intakeModalTitle').textContent = t('intakeModalTitle');
       document.getElementById('lblDeviceName').textContent = t('lblDeviceName');
       document.getElementById('lblClientName').textContent = t('lblClientName');
       document.getElementById('lblClientPhone').textContent = t('lblClientPhone');
       document.getElementById('lblFault').textContent = t('lblFault');
-      
+      document.getElementById('lblPrice').textContent = t('lblPrice');
+      document.getElementById('lblPartCostDevice').textContent = t('lblPartCostDevice');
+      document.getElementById('lblWarranty').textContent = t('lblWarranty');
+      document.getElementById('lblInitialStatus').textContent = t('lblInitialStatus');
+      document.getElementById('lblNotes').textContent = t('lblNotes');
+      document.getElementById('btnSubmitIntake').textContent = t('btnSubmitIntake');
+
+      const statusSelect = document.getElementById('deviceStatus');
+      statusSelect.options[0].textContent = t('repairing');
+      statusSelect.options[1].textContent = t('ready');
+      statusSelect.options[2].textContent = t('delivered');
+
+      document.getElementById('addPartTitle').textContent = t('addPartTitle');
+      document.getElementById('lblPartName').textContent = t('lblPartName');
+      document.getElementById('lblPartQty').textContent = t('lblPartQty');
+      document.getElementById('lblPartCost').textContent = t('lblPartCost');
+      document.getElementById('lblPartSupplier').textContent = t('lblPartSupplier');
+      document.getElementById('btnSavePart').textContent = t('btnSavePart');
+      document.getElementById('partsListTitle').textContent = t('partsListTitle');
+
+      document.getElementById('addSupplierTitle').textContent = t('addSupplierTitle');
+      document.getElementById('lblSupplierName').textContent = t('lblSupplierName');
+      document.getElementById('lblSupplierDebt').textContent = t('lblSupplierDebt');
+      document.getElementById('btnSaveSupplier').textContent = t('btnSaveSupplier');
+      document.getElementById('suppliersListTitle').textContent = t('suppliersListTitle');
+
+      document.getElementById('reportsSummaryTitle').textContent = t('reportsSummaryTitle');
+      document.getElementById('backupTitle').textContent = t('backupTitle');
+      document.getElementById('backupDesc').textContent = t('backupDesc');
+      document.getElementById('btnExportJson').textContent = t('btnExportJson');
+      document.getElementById('btnImportJsonTrigger').textContent = t('btnImportJsonTrigger');
+      document.getElementById('btnResetDemo').textContent = t('btnResetDemo');
+      document.getElementById('restoreModalTitle').textContent = t('restoreModalTitle');
+      document.getElementById('cancelRestoreBtn').textContent = t('cancelRestoreBtn');
+      document.getElementById('confirmRestoreBtn').textContent = t('confirmRestoreBtn');
+    }
+
+    function renderStats() {
+      const totalRevenue = state.devices.reduce((acc, d) => acc + Number(d.price || 0), 0);
+      const totalProfit = state.devices.reduce((acc, d) => acc + (Number(d.price || 0) - Number(d.partCost || 0)), 0);
+      const totalDebt = state.suppliers.reduce((acc, s) => acc + Number(s.balance || 0), 0);
+
+      document.getElementById('statsGrid').innerHTML = `
+        <div class="stat-card">
+          <div class="stat-label">${t('statDevices')}</div>
+          <div class="stat-value text-primary">${state.devices.length}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">${t('statRevenue')}</div>
+          <div class="stat-value">${totalRevenue.toFixed(0)}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">${t('statProfit')}</div>
+          <div class="stat-value text-success">${totalProfit.toFixed(0)}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">${t('statDebt')}</div>
+          <div class="stat-value text-danger">${totalDebt.toFixed(0)}</div>
+        </div>
+      `;
+    }
+
+    function renderFilters() {
+      const filters = [
+        { key: 'all', label: t('all') },
+        { key: 'repairing', label: t('repairing') },
+        { key: 'ready', label: t('ready') },
+        { key: 'delivered', label: t('delivered') }
+      ];
+
+      document.getElementById('statusFilterBar').innerHTML = filters
+        .map(f => `<button type="button" class="chip ${statusFilter === f.key ? 'active' : ''}" data-filter="${f.key}">${f.label}</button>`)
+        .join('');
+
+      document.querySelectorAll('#statusFilterBar .chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          statusFilter = btn.dataset.filter;
+          renderDevicesTab();
+        });
+      });
+    }
+
+    function getStatusBadgeClass(status) {
+      if (status === 'ready') return 'badge-ready';
+      if (status === 'delivered') return 'badge-delivered';
+      return 'badge-repairing';
+    }
+
+    function getStatusLabel(status) {
+      if (status === 'ready') return t('ready');
+      if (status === 'delivered') return t('delivered');
+      return t('repairing');
+    }
+
+    function renderDevicesList() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = state.devices.filter(d => {
+        const matchesStatus = statusFilter === 'all' || d.status === statusFilter;
+        const matchesQuery =
+          !q ||
+          (d.device || '').toLowerCase().includes(q) ||
+          (d.client || '').toLowerCase().includes(q) ||
+          (d.fault || '').toLowerCase().includes(q);
+        return matchesStatus && matchesQuery;
+      });
+
+      const listEl = document.getElementById('devicesList');
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="empty-state">${t('noDevices')}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered
+        .map(d => {
+          const profit = Number(d.price || 0) - Number(d.partCost || 0);
+          return `
+            <article class="device-card">
+              <div class="device-top">
+                <div class="device-main-info">
+                  <div class="device-model">${escapeHtml(d.device)}</div>
+                  <div class="device-meta">${t('client')}: ${escapeHtml(d.client)}${d.phone ? ` · ${escapeHtml(d.phone)}` : ''} · ${t('warranty')}: ${d.warrantyDays || 0} ${t('days')}</div>
+                  <div class="device-fault">${escapeHtml(d.fault)}</div>
+                </div>
+                <span class="badge ${getStatusBadgeClass(d.status)}">${getStatusLabel(d.status)}</span>
+              </div>
+
+              <div class="device-money-row">
+                <span>${t('price')}: <strong>${Number(d.price || 0)}</strong></span>
+                <span>${t('cost')}: <strong>${Number(d.partCost || 0)}</strong></span>
+                <span class="${profit >= 0 ? 'text-success' : 'text-danger'}">${t('profit')}: <strong>${profit}</strong></span>
+              </div>
+
+              <div class="quick-status-bar">
+                <button type="button" class="status-btn ${d.status === 'repairing' ? 'active-repairing' : ''}" data-id="${d.id}" data-status="repairing">${t('repairing')}</button>
+                <button type="button" class="status-btn ${d.status === 'ready' ? 'active-ready' : ''}" data-id="${d.id}" data-status="ready">${t('ready')}</button>
+                <button type="button" class="status-btn ${d.status === 'delivered' ? 'active-delivered' : ''}" data-id="${d.id}" data-status="delivered">${t('delivered')}</button>
+              </div>
+
+              <div class="card-footer-actions">
+                <span style="font-size:0.76rem;color:var(--muted);">${d.notes ? escapeHtml(d.notes) : ''}</span>
+                <button type="button" class="link-btn danger" data-delete-device="${d.id}">${t('delete')}</button>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+
+      listEl.querySelectorAll('.status-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = state.devices.find(x => x.id === btn.dataset.id);
+          if (item && item.status !== btn.dataset.status) {
+            item.status = btn.dataset.status;
+            saveState();
+            renderDevicesTab();
+            showToast(t('toastStatusUpdated'));
+          }
+        });
+      });
+
+      listEl.querySelectorAll('[data-delete-device]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.devices = state.devices.filter(x => x.id !== btn.dataset.deleteDevice);
+          saveState();
+          renderDevicesTab();
+          showToast(t('toastSaved'));
+        });
+      });
+    }
+
+    function renderDevicesTab() {
+      renderStats();
+      renderFilters();
+      renderDevicesList();
+    }
+
+    function renderInventoryTab() {
+      const listEl = document.getElementById('partsList');
+      if (!state.parts.length) {
+        listEl.innerHTML = `<div class="empty-state">${t('noParts')}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = state.parts
+        .map(p => `
+          <div class="list-item">
+            <div>
+              <strong>${escapeHtml(p.name)}</strong>
+              <div style="font-size:0.78rem;color:var(--muted);">
+                ${t('qtyLabel')}: ${p.qty} · ${t('cost')}: ${p.cost}${p.supplier ? ` · ${escapeHtml(p.supplier)}` : ''}
+              </div>
+            </div>
+            <button type="button" class="link-btn danger" data-del-part="${p.id}">${t('delete')}</button>
+          </div>
+        `)
+        .join('');
+
+      listEl.querySelectorAll('[data-del-part]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.parts = state.parts.filter(p => p.id !== btn.dataset.delPart);
+          saveState();
+          renderInventoryTab();
+        });
+      });
+    }
+
+    function renderSuppliersTab() {
+      const listEl = document.getElementById('suppliersList');
+      if (!state.suppliers.length) {
+        listEl.innerHTML = `<div class="empty-state">${t('noSuppliers')}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = state.suppliers
+        .map(s => `
+          <div class="list-item">
+            <div>
+              <strong>${escapeHtml(s.name)}</strong>
+              <div style="font-size:0.8rem;color:var(--danger);font-weight:700;">
+                ${t('statDebt')}: ${Number(s.balance || 0).toFixed(2)}
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn btn-secondary" style="padding:6px 10px;font-size:0.78rem;" data-pay-sup="${s.id}">${t('payBtn')}</button>
+              <button type="button" class="link-btn danger" data-del-sup="${s.id}">${t('delete')}</button>
+            </div>
+          </div>
+        `)
+        .join('');
+
+      listEl.querySelectorAll('[data-pay-sup]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sup = state.suppliers.find(x => x.id === btn.dataset.paySup);
+          if (sup) {
+            sup.balance = Math.max(0, Number(sup.balance || 0) - 20);
+            saveState();
+            renderSuppliersTab();
+            renderStats();
+            showToast(t('toastSaved'));
+          }
+        });
+      });
+
+      listEl.querySelectorAll('[data-del-sup]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.suppliers = state.suppliers.filter(x => x.id !== btn.dataset.delSup);
+          saveState();
+          renderSuppliersTab();
+          renderStats();
+        });
+      });
+    }
+
+    function renderReportsTab() {
+      const totalRevenue = state.devices.reduce((acc, d) => acc + Number(d.price || 0), 0);
+      const totalPartCosts = state.devices.reduce((acc, d) => acc + Number(d.partCost || 0), 0);
+      const netProfit = totalRevenue - totalPartCosts;
+      const stockValue = state.parts.reduce((acc, p) => acc + (Number(p.qty || 0) * Number(p.cost || 0)), 0);
+      const suppliersDebt = state.suppliers.reduce((acc, s) => acc + Number(s.balance || 0), 0);
+
+      document.getElementById('reportDetails').innerHTML = `
+        <div class="list-item"><span>${t('statRevenue')}</span><strong>${totalRevenue.toFixed(2)}</strong></div>
+        <div class="list-item"><span>${t('cost')}</span><strong>${totalPartCosts.toFixed(2)}</strong></div>
+        <div class="list-item"><span>${t('statProfit')}</span><strong class="text-success">${netProfit.toFixed(2)}</strong></div>
+        <div class="list-item"><span>${t('navInventory')}</span><strong>${stockValue.toFixed(2)}</strong></div>
+        <div class="list-item"><span>${t('statDebt')}</span><strong class="text-danger">${suppliersDebt.toFixed(2)}</strong></div>
+      `;
+    }
+
+    function switchTab(tabName) {
+      activeTab = tabName;
+      ['devices', 'inventory', 'suppliers', 'reports'].forEach(name => {
+        document.getElementById(`tab-${name}`).style.display = name === tabName ? 'block' : 'none';
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      if (tabName === 'devices') renderDevicesTab();
+      if (tabName === 'inventory') renderInventoryTab();
+      if (tabName === 'suppliers') renderSuppliersTab();
+      if (tabName === 'reports') renderReportsTab();
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    document.getElementById('langToggleBtn').addEventListener('click', () => {
+      state.lang = state.lang === 'ar' ? 'en' : 'ar';
+      saveState();
+      applyAppearance();
+      switchTab(activeTab);
+    });
+
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      applyAppearance();
+    });
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('searchInput').addEventListener('input', e => {
+      searchQuery = e.target.value;
+      renderDevicesList();
+    });
+
+    const intakeModal = document.getElementById('intakeModal');
+    document.getElementById('fabAddDevice').addEventListener('click', () => {
+      intakeModal.classList.add('open');
+      document.getElementById('deviceName').focus();
+    });
+
+    document.getElementById('closeIntakeModal').addEventListener('click', () => {
+      intakeModal.classList.remove('open');
+    });
+
+    document.getElementById('intakeForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const newDevice = {
+        id: 'dev-' + Date.now(),
+        device: document.getElementById('deviceName').value.trim(),
+        client: document.getElementById('clientName').value.trim(),
+        phone: document.getElementById('clientPhone').value.trim(),
+        fault: document.getElementById('deviceFault').value.trim(),
+        price: Number(document.getElementById('devicePrice').value || 0),
+        partCost: Number(document.getElementById('devicePartCost').value || 0),
+        warrantyDays: Number(document.getElementById('deviceWarranty').value || 0),
+        status: document.getElementById('deviceStatus').value,
+        notes: document.getElementById('deviceNotes').value.trim(),
+        createdAt: new Date().toISOString()
+      };
+      state.devices.unshift(newDevice);
+      saveState();
+      e.target.reset();
+      document.getElementById('devicePartCost').value = '0';
+      document.getElementById('deviceWarranty').value = '30';
+      intakeModal.classList.remove('open');
+      switchTab('devices');
+      showToast(t('toastSaved'));
+    });
+
+    document.getElementById('partForm').addEventListener('submit', e => {
+      e.preventDefault();
+      state.parts.unshift({
+        id: 'p-' + Date.now(),
+        name: document.getElementById('partName').value.trim(),
+        qty: Number(document.getElementById('partQty').value || 1),
+        cost: Number(document.getElementById('partCost').value || 0),
+        supplier: document.getElementById('partSupplier').value.trim()
+      });
+      saveState();
+      e.target.reset();
+      document.getElementById('partQty').value = '1';
+      renderInventoryTab();
+      showToast(t('toastSaved'));
+    });
+
+    document.getElementById('supplierForm').addEventListener('submit', e => {
+      e.preventDefault();
+      state.suppliers.unshift({
+        id: 'sup-' + Date.now(),
+        name: document.getElementById('supplierName').value.trim(),
+        balance: Number(document.getElementById('supplierBalance').value || 0)
+      });
+      saveState();
+      e.target.reset();
+      document.getElementById('supplierBalance').value = '0';
+      renderSuppliersTab();
+      renderStats();
+      showToast(t('toastSaved'));
+    });
+
+    document.getElementById('btnExportJson').addEventListener('click', () => {
+      const payload = {
+        app: 'SmartMaintenanceCenter',
+        exportedAt: new Date().toISOString(),
+        devices: state.devices,
+        parts: state.parts,
+        suppliers: state.suppliers
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateStr = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `smart-repair-backup-${dateStr}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(t('toastExported'));
+    });
+
+    const importInput = document.getElementById('importJsonInput');
+    const restoreModal = document.getElementById('restoreModal');
+
+    document.getElementById('btnImportJsonTrigger').addEventListener('click', () => {
+      importInput.value = '';
+      importInput.click();
+    });
+
+    importInput.addEventListener('change', async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (!Array.isArray(data.devices) || !Array.isArray(data.parts) || !Array.isArray(data.suppliers)) {
+          showToast(t('toastInvalidJson'));
+          return;
+        }
+        pendingRestorePayload = data;
+        document.getElementById('restorePreviewText').textContent = i18n[state.lang].restorePreview(
+          data.devices.length,
+          data.parts.length,
+          data.suppliers.length
+        );
+        restoreModal.classList.add('open');
+      } catch {
+        showToast(t('toastInvalidJson'));
+      }
+    });
+
+    document.getElementById('closeRestoreModal').addEventListener('click', () => {
+      pendingRestorePayload = null;
+      restoreModal.classList.remove('open');
+    });
+
+    document.getElementById('cancelRestoreBtn').addEventListener('click', () => {
+      pendingRestorePayload = null;
+      restoreModal.classList.remove('open');
+    });
+
+    document.getElementById('confirmRestoreBtn').addEventListener('click', () => {
+      if (!pendingRestorePayload) return;
+      state.devices = pendingRestorePayload.devices;
+      state.parts = pendingRestorePayload.parts;
+      state.suppliers = pendingRestorePayload.suppliers;
+      pendingRestorePayload = null;
+      saveState();
+      restoreModal.classList.remove('open');
+      switchTab('devices');
+      showToast(t('toastRestored'));
+    });
+
+    document.getElementById('btnResetDemo').addEventListener('click', () => {
+      const keepLang = state.lang;
+      const keepTheme = state.theme;
+      state = cloneObj(defaultData);
+      state.lang = keepLang;
+      state.theme = keepTheme;
+      saveState();
+      switchTab(activeTab);
+      showToast(t('toastReset'));
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker
+          .register('./sw.js')
+          .catch(() => {});
+      });
+    }
+
+    applyAppearance();
+    switchTab('devices');
+  </script>
+</body>
+</html>
